@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Invitație</title>
+<title>Invitație la nuntă · Cristian &amp; Alexandra</title>
+<meta name="description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<!-- link preview (WhatsApp, Messenger, iMessage, Telegram…) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Cristian &amp; Alexandra">
+<meta property="og:title" content="Invitație la nuntă · Cristian &amp; Alexandra">
+<meta property="og:description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta property="og:url" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/">
+<meta property="og:image" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un sacou albastru cu un nasture în formă de inimă și textul: Cristian și Alexandra, 29 mai 2027, Galați">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Invitație la nuntă · Cristian &amp; Alexandra">
+<meta name="twitter:description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta name="twitter:image" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/preview.jpg">
 <meta name="theme-color" content="#dfe4e8">
 <meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,13 +299,19 @@
   function $(q) { return d.querySelector(q); }
   function scaleFor() {
     var w = innerWidth, h = innerHeight, f = Math.min((w - 24) / 680, h * .88 / 900), V = Math.min(w * .94 / 653, (h - 104) / 837);
-    return Math.min(2.2, Math.max(1, Math.ceil(Math.max(f, V) * dpr * 4) / 4));
+    return Math.min(2, Math.max(1, Math.ceil(Math.max(f, V) * dpr * 4) / 4));
   }
   var R = scaleFor(), jobs = [];
   function mk(w, h, cls) { var c = d.createElement('canvas'); c.width = Math.round(w * R); c.height = Math.round(h * R); if (cls) c.className = cls; c.setAttribute('aria-hidden', 'true'); return c; }
-  function job(cv, w, h, draw) {                       // a drawing that can be repeated at a new scale
-    var j = function () { cv.width = Math.round(w * R); cv.height = Math.round(h * R); var x = cv.getContext('2d'); x.setTransform(R, 0, 0, R, 0, 0); draw(x); };
-    jobs.push(j); j();
+  function job(cv, w, h, draw) {                       // a drawing that can be repeated at a new scale, or after the browser dropped it
+    var j = function () {
+      try {
+        cv.width = Math.round(w * R); cv.height = Math.round(h * R);
+        var x = cv.getContext('2d'); if (!x) return;      // out of canvas memory: keep going, other parts still draw
+        x.setTransform(R, 0, 0, R, 0, 0); draw(x);
+      } catch (e) { if (window.console) console.warn('art', e); }
+    };
+    jobs.push(j); cv.addEventListener('contextrestored', j); j();
   }
   function swap(el, cv) {
     if (el.id) cv.id = el.id;
@@ -398,15 +421,18 @@
         x.beginPath(); x.moveTo(m(230), 0); x.lineTo(m(300), 0); x.lineTo(m(314), 60); x.lineTo(m(292), 76); x.lineTo(m(208), 46); x.closePath();
         x.fillStyle = '#fbfcfd'; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(150,165,180,.6)'; x.lineWidth = .8; x.stroke(); x.restore();
       });
-      var tc = d.createElement('canvas'); tc.width = Math.round(80 * R); tc.height = Math.round(400 * R);
-      var tx = tc.getContext('2d'); tx.setTransform(R, 0, 0, R, 0, 0); tx.drawImage(tie, 0, 0, 80, 400);
-      tx.globalCompositeOperation = 'source-atop';                // tie details, only on the tie itself
-      tx.strokeStyle = 'rgba(255,255,255,.075)'; tx.lineWidth = 2.2;
-      for (var k = -260; k < 120; k += 9) { tx.beginPath(); tx.moveTo(k, 0); tx.lineTo(k + 250, 400); tx.stroke(); }
-      var tg = tx.createLinearGradient(0, 0, 80, 0); tg.addColorStop(0, 'rgba(255,255,255,.11)'); tg.addColorStop(.45, 'rgba(255,255,255,0)'); tg.addColorStop(1, 'rgba(0,0,0,.3)');
-      tx.fillStyle = tg; tx.fillRect(0, 0, 80, 400);
-      var kg = tx.createLinearGradient(0, 36, 0, 68); kg.addColorStop(0, 'rgba(0,0,0,0)'); kg.addColorStop(1, 'rgba(0,0,0,.4)'); tx.fillStyle = kg; tx.fillRect(0, 36, 80, 32);
-      x.save(); x.shadowColor = 'rgba(20,30,40,.25)'; x.shadowBlur = 3 * R; x.shadowOffsetX = R; x.shadowOffsetY = 2 * R; x.drawImage(tc, 286, 0, 80, 400); x.restore();
+      x.drawImage(tie, 286, 0, 80, 400);                          // the tie itself: always drawn
+      try {                                                       // texture on top of it, only on the tie (extra: may be skipped)
+        var tc = d.createElement('canvas'); tc.width = Math.round(80 * R); tc.height = Math.round(400 * R);
+        var tx = tc.getContext('2d'); tx.setTransform(R, 0, 0, R, 0, 0); tx.drawImage(tie, 0, 0, 80, 400);
+        tx.globalCompositeOperation = 'source-atop';
+        tx.strokeStyle = 'rgba(255,255,255,.075)'; tx.lineWidth = 2.2;
+        for (var k = -260; k < 120; k += 9) { tx.beginPath(); tx.moveTo(k, 0); tx.lineTo(k + 250, 400); tx.stroke(); }
+        var tg = tx.createLinearGradient(0, 0, 80, 0); tg.addColorStop(0, 'rgba(255,255,255,.11)'); tg.addColorStop(.45, 'rgba(255,255,255,0)'); tg.addColorStop(1, 'rgba(0,0,0,.3)');
+        tx.fillStyle = tg; tx.fillRect(0, 0, 80, 400);
+        var kg = tx.createLinearGradient(0, 36, 0, 68); kg.addColorStop(0, 'rgba(0,0,0,0)'); kg.addColorStop(1, 'rgba(0,0,0,.4)'); tx.fillStyle = kg; tx.fillRect(0, 36, 80, 32);
+        x.save(); x.shadowColor = 'rgba(20,30,40,.25)'; x.shadowBlur = 3 * R; x.shadowOffsetX = R; x.shadowOffsetY = 2 * R; x.drawImage(tc, 286, 0, 80, 400); x.restore();
+      } catch (e) { /* plain tie stays */ }
       x.strokeStyle = '#dde2e6'; x.lineWidth = 1.6;
       [306.8, 346.8].forEach(function (px) { x.beginPath(); x.moveTo(px, 408.5); x.lineTo(px, 837); x.stroke(); });
       [435.5, 503.5, 571.5, 639.5, 707.5, 775.5].forEach(function (t) {
@@ -472,6 +498,9 @@
     pc.setAttribute('aria-hidden', 'true'); swap(pat, pc);
   }
 
+  function repaintAll() { jobs.forEach(function (j) { j(); }); }
+  d.addEventListener('visibilitychange', function () { if (!d.hidden) repaintAll(); });   // back from another app: canvases may have been dropped
+  addEventListener('pageshow', function (e) { if (e.persisted) repaintAll(); });
   var rt = 0;
   function again() { clearTimeout(rt); rt = setTimeout(function () { var n = scaleFor(); if (n > R) { R = n; jobs.forEach(function (j) { j(); }); } }, 200); }
   addEventListener('resize', again); addEventListener('orientationchange', again);
