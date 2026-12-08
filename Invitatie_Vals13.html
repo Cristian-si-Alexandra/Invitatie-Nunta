@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Invitație la nuntă · Cristian &amp; Alexandra</title>
-<meta name="description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta name="description" content="Vă invităm la nunta noastră · 29 mai 2027, Galați.">
 <!-- link preview (WhatsApp, Messenger, iMessage, Telegram…) -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ro_RO">
 <meta property="og:site_name" content="Cristian &amp; Alexandra">
 <meta property="og:title" content="Invitație la nuntă · Cristian &amp; Alexandra">
-<meta property="og:description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta property="og:description" content="Vă invităm la nunta noastră · 29 mai 2027, Galați.">
 <meta property="og:url" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/">
 <meta property="og:image" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Un sacou albastru cu un nasture în formă de inimă și textul: Cristian și Alexandra, 29 mai 2027, Galați">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Invitație la nuntă · Cristian &amp; Alexandra">
-<meta name="twitter:description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta name="twitter:description" content="Vă invităm la nunta noastră · 29 mai 2027, Galați.">
 <meta name="twitter:image" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/preview.jpg">
 <meta name="theme-color" content="#dfe4e8">
 <meta name="color-scheme" content="only light">
@@ -806,7 +806,7 @@
 
   function closeIt() {
     if (busy || state !== 'revealed') return;
-    busy = true; body.classList.add('anim'); show(btn, false); showMaps(false); clearHearts(); resetZoom();
+    busy = true; state = 'closing'; body.classList.add('anim'); show(btn, false); showMaps(false); clearHearts(); resetZoom();   // 'closing': taps and zoom are off from this moment
     audio();
     // one continuous motion: turn, shrink and lower together, so nothing bobs up and down
     body.classList.remove('rev', 'lift'); body.classList.add('unrev');
@@ -820,7 +820,7 @@
     later(function () { body.classList.remove('unrev'); }, 2550);
     later(function () { body.classList.add('hh'); body.classList.remove('open'); heart.setAttribute('aria-expanded', 'false'); }, 2950);
     later(function () { body.classList.remove('hh'); }, 4300);
-    later(function () { state = 'closed'; busy = false; body.classList.remove('anim'); live.textContent = 'Sacoul s-a închis.'; heart.focus({ preventScroll: true }); }, 4850);
+    later(function () { state = 'closed'; busy = false; body.classList.remove('anim'); resetZoom(); live.textContent = 'Sacoul s-a închis.'; heart.focus({ preventScroll: true }); }, 4850);
   }
 
   /* ---------- idle warm-up: what the opening needs is prepared before the first tap, one small step at a time ---------- */
@@ -886,6 +886,7 @@
     if (zc) { zc.classList.remove('on', 'warm', 'fadein', 'shine'); zc.style.transition = 'none'; zc.style.transform = 'none'; sh.classList.remove('on'); }
   }
   function toggleZoom(cx, cy) {
+    if (state !== 'revealed') return;
     prepZoom(); clearTimeout(zt);
     if (!zoomed) {
       zr = document.getElementById('card').getBoundingClientRect(); zoomed = true; body.classList.add('zm');
