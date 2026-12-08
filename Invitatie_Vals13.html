@@ -318,7 +318,7 @@
     var c = el.getAttribute('class'); if (c) cv.className = c + (cv.className ? ' ' + cv.className : '');
     el.parentNode.replaceChild(cv, el);
   }
-  function loaded(img, cb) { if (img.complete && img.naturalWidth) cb(); else img.addEventListener('load', cb, { once: true }); }
+  function loaded(img, cb) { function go() { if (img.decode) img.decode().then(cb, cb); else cb(); } if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true }); }
   function solid(color) { var c = d.createElement('canvas'); c.width = c.height = 1; var x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 1, 1); c.setAttribute('aria-hidden', 'true'); return c; }
 
   /* jacket halves and heart: drawn straight onto the canvas (no SVG picture to load, nothing the browser can recolour) */
@@ -409,8 +409,9 @@
   }); swap(li, lc); }
 
   /* paper, shirt side: white, printed tie, placket, buttons */
-  var front = $('.front'), tie = $('.front .tie');
-  if (front && tie) loaded(tie, function () {
+  var TIE = new Path2D('M52,0 L460,0 Q474,0 470,16 L342,214 Q338,222 340,232 L515,1290 Q521,1330 502,1356 L302,1548 Q258,1590 214,1548 L14,1356 Q-5,1330 2,1290 L176,232 Q178,222 174,214 L42,16 Q38,0 52,0 Z');
+  var front = $('.front');
+  if (front) (function () {
     var cv = mk(653, 837, 'art');
     job(cv, 653, 837, function (x) {
       x.fillStyle = '#fff'; x.fillRect(0, 0, 653, 837);
@@ -421,10 +422,10 @@
         x.beginPath(); x.moveTo(m(230), 0); x.lineTo(m(300), 0); x.lineTo(m(314), 60); x.lineTo(m(292), 76); x.lineTo(m(208), 46); x.closePath();
         x.fillStyle = '#fbfcfd'; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(150,165,180,.6)'; x.lineWidth = .8; x.stroke(); x.restore();
       });
-      x.drawImage(tie, 286, 0, 80, 400);                          // the tie itself: always drawn
+      x.save(); x.translate(286, 0); x.scale(80 / 517, 400 / 1566); x.fillStyle = '#1d1f1e'; x.fill(TIE); x.restore();   // the tie itself: a drawn shape, always there
       try {                                                       // texture on top of it, only on the tie (extra: may be skipped)
         var tc = d.createElement('canvas'); tc.width = Math.round(80 * R); tc.height = Math.round(400 * R);
-        var tx = tc.getContext('2d'); tx.setTransform(R, 0, 0, R, 0, 0); tx.drawImage(tie, 0, 0, 80, 400);
+        var tx = tc.getContext('2d'); tx.setTransform(R, 0, 0, R, 0, 0); tx.save(); tx.scale(80 / 517, 400 / 1566); tx.fillStyle = '#1d1f1e'; tx.fill(TIE); tx.restore();
         tx.globalCompositeOperation = 'source-atop';
         tx.strokeStyle = 'rgba(255,255,255,.075)'; tx.lineWidth = 2.2;
         for (var k = -260; k < 120; k += 9) { tx.beginPath(); tx.moveTo(k, 0); tx.lineTo(k + 250, 400); tx.stroke(); }
@@ -446,7 +447,7 @@
     });
     [].slice.call(front.children).forEach(function (n) { n.remove(); });
     front.appendChild(cv);
-  });
+  })();
   /* paper, writing side */
   var back = $('.back'), bimg = $('.back img');
   if (back && bimg) loaded(bimg, function () {
@@ -504,6 +505,7 @@
   var rt = 0;
   function again() { clearTimeout(rt); rt = setTimeout(function () { var n = scaleFor(); if (n > R) { R = n; jobs.forEach(function (j) { j(); }); } }, 200); }
   addEventListener('resize', again); addEventListener('orientationchange', again);
+  setTimeout(repaintAll, 1800);
 })();
 </script>
 <script>
