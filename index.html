@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Invitație la nuntă · Cristian &amp; Alexandra</title>
-<meta name="description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta name="description" content="Vă invităm la nunta noastră · 29 mai 2027, Galați.">
 <!-- link preview (WhatsApp, Messenger, iMessage, Telegram…) -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ro_RO">
 <meta property="og:site_name" content="Cristian &amp; Alexandra">
 <meta property="og:title" content="Invitație la nuntă · Cristian &amp; Alexandra">
-<meta property="og:description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta property="og:description" content="Vă invităm la nunta noastră · 29 mai 2027, Galați.">
 <meta property="og:url" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/">
 <meta property="og:image" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Un sacou albastru cu un nasture în formă de inimă și textul: Cristian și Alexandra, 29 mai 2027, Galați">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Invitație la nuntă · Cristian &amp; Alexandra">
-<meta name="twitter:description" content="Apasă inima ca să deschizi invitația. 29 mai 2027, Galați.">
+<meta name="twitter:description" content="Vă invităm la nunta noastră · 29 mai 2027, Galați.">
 <meta name="twitter:image" content="https://cristian-si-alexandra.github.io/Invitatie-Nunta/preview.jpg">
 <meta name="theme-color" content="#dfe4e8">
 <meta name="color-scheme" content="only light">
@@ -195,6 +195,9 @@
   .back { border: 0 !important; }
   #gshadow { position: absolute; left: -40px; top: 842px; width: 760px; height: 150px; pointer-events: none; transition: opacity .5s ease; }
   body.gone #gshadow { opacity: .001; }
+  .front > .tie, .front > .pk, .front > .bt { display: none; }
+  .front.fallback { background: #fff !important; }
+  .front.fallback > .tie, .front.fallback > .pk, .front.fallback > .bt { display: block; }
   .face .art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
   #heart .art { display: block; width: 100%; height: 100%; pointer-events: none; animation: beat 2.4s ease-in-out infinite; }
   body.open #heart .art, body.hh #heart .art { animation-play-state: paused; }
@@ -307,18 +310,19 @@
     var j = function () {
       try {
         cv.width = Math.round(w * R); cv.height = Math.round(h * R);
-        var x = cv.getContext('2d'); if (!x) return;      // out of canvas memory: keep going, other parts still draw
-        x.setTransform(R, 0, 0, R, 0, 0); draw(x);
+        var x = cv.getContext('2d');
+        if (!x) { j.n = (j.n || 0) + 1; if (j.n < 10) setTimeout(j, 500 * j.n); return; }   // out of canvas memory: ask again a bit later
+        j.n = 0; x.setTransform(R, 0, 0, R, 0, 0); draw(x);
       } catch (e) { if (window.console) console.warn('art', e); }
     };
-    jobs.push(j); cv.addEventListener('contextrestored', j); j();
+    jobs.push(j); cv.addEventListener('contextrestored', j); j(); return j;
   }
   function swap(el, cv) {
     if (el.id) cv.id = el.id;
     var c = el.getAttribute('class'); if (c) cv.className = c + (cv.className ? ' ' + cv.className : '');
     el.parentNode.replaceChild(cv, el);
   }
-  function loaded(img, cb) { if (img.complete && img.naturalWidth) cb(); else img.addEventListener('load', cb, { once: true }); }
+  function loaded(img, cb) { function go() { if (img.decode) img.decode().then(cb, cb); else cb(); } if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true }); }
   function solid(color) { var c = d.createElement('canvas'); c.width = c.height = 1; var x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 1, 1); c.setAttribute('aria-hidden', 'true'); return c; }
 
   /* jacket halves and heart: drawn straight onto the canvas (no SVG picture to load, nothing the browser can recolour) */
@@ -409,10 +413,11 @@
   }); swap(li, lc); }
 
   /* paper, shirt side: white, printed tie, placket, buttons */
-  var front = $('.front'), tie = $('.front .tie');
-  if (front && tie) loaded(tie, function () {
-    var cv = mk(653, 837, 'art');
-    job(cv, 653, 837, function (x) {
+  var TIE = new Path2D('M52,0 L460,0 Q474,0 470,16 L342,214 Q338,222 340,232 L515,1290 Q521,1330 502,1356 L302,1548 Q258,1590 214,1548 L14,1356 Q-5,1330 2,1290 L176,232 Q178,222 174,214 L42,16 Q38,0 52,0 Z');
+  var front = $('.front'), frontJob = null, frontCv = null;
+  if (front) (function () {
+    var cv = mk(653, 837, 'art'); frontCv = cv;
+    frontJob = job(cv, 653, 837, function (x) {
       x.fillStyle = '#fff'; x.fillRect(0, 0, 653, 837);
       grain(x, 653, 837, .55);
       [[1, 0], [-1, 652]].forEach(function (s) {                  // shirt collar wings either side of the knot
@@ -421,10 +426,10 @@
         x.beginPath(); x.moveTo(m(230), 0); x.lineTo(m(300), 0); x.lineTo(m(314), 60); x.lineTo(m(292), 76); x.lineTo(m(208), 46); x.closePath();
         x.fillStyle = '#fbfcfd'; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(150,165,180,.6)'; x.lineWidth = .8; x.stroke(); x.restore();
       });
-      x.drawImage(tie, 286, 0, 80, 400);                          // the tie itself: always drawn
+      x.save(); x.translate(286, 0); x.scale(80 / 517, 400 / 1566); x.fillStyle = '#1d1f1e'; x.fill(TIE); x.restore();   // the tie itself: a drawn shape, always there
       try {                                                       // texture on top of it, only on the tie (extra: may be skipped)
         var tc = d.createElement('canvas'); tc.width = Math.round(80 * R); tc.height = Math.round(400 * R);
-        var tx = tc.getContext('2d'); tx.setTransform(R, 0, 0, R, 0, 0); tx.drawImage(tie, 0, 0, 80, 400);
+        var tx = tc.getContext('2d'); tx.setTransform(R, 0, 0, R, 0, 0); tx.save(); tx.scale(80 / 517, 400 / 1566); tx.fillStyle = '#1d1f1e'; tx.fill(TIE); tx.restore();
         tx.globalCompositeOperation = 'source-atop';
         tx.strokeStyle = 'rgba(255,255,255,.075)'; tx.lineWidth = 2.2;
         for (var k = -260; k < 120; k += 9) { tx.beginPath(); tx.moveTo(k, 0); tx.lineTo(k + 250, 400); tx.stroke(); }
@@ -444,9 +449,8 @@
         [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(function (p) { x.beginPath(); x.arc(cx + p[0], cy + p[1], 1.8, 0, TAU); x.fill(); });
       });
     });
-    [].slice.call(front.children).forEach(function (n) { n.remove(); });
-    front.appendChild(cv);
-  });
+    front.appendChild(cv);                                    // the plain tie/placket/buttons stay underneath, hidden, as a safety net
+  })();
   /* paper, writing side */
   var back = $('.back'), bimg = $('.back img');
   if (back && bimg) loaded(bimg, function () {
@@ -499,11 +503,33 @@
   }
 
   function repaintAll() { jobs.forEach(function (j) { j(); }); }
+  function artOK() {                                              // is the shirt really painted? look at one pixel in the middle of the tie
+    if (!frontCv) return true;
+    try {
+      var x = frontCv.getContext('2d'); if (!x) return false;
+      var p = x.getImageData(Math.round(326 * R), Math.round(150 * R), 1, 1).data;
+      return p[3] > 200 && p[0] < 110;
+    } catch (e) { return true; }
+  }
+  var healN = 0, healT = 0, healAt = 0;
+  function heal() {
+    var now = Date.now(); if (now - healAt < 250) return; healAt = now;
+    clearTimeout(healT);
+    if (!frontJob) return;
+    var ok = artOK();
+    if (!ok) { frontJob(); ok = artOK(); }
+    if (front) front.classList.toggle('fallback', !ok);           // still blank: show the plain tie instead of nothing
+    if (!ok && healN++ < 8) healT = setTimeout(heal, 350 * healN); else if (ok) healN = 0;
+  }
+  window.__heal = heal;
+  [600, 2600, 6000].forEach(function (t) { setTimeout(heal, t); });
+  addEventListener('pointerdown', function () { heal(); }, true);
   d.addEventListener('visibilitychange', function () { if (!d.hidden) repaintAll(); });   // back from another app: canvases may have been dropped
   addEventListener('pageshow', function (e) { if (e.persisted) repaintAll(); });
   var rt = 0;
   function again() { clearTimeout(rt); rt = setTimeout(function () { var n = scaleFor(); if (n > R) { R = n; jobs.forEach(function (j) { j(); }); } }, 200); }
   addEventListener('resize', again); addEventListener('orientationchange', again);
+  setTimeout(repaintAll, 1800);
 })();
 </script>
 <script>
@@ -783,6 +809,7 @@
   function openIt() {
     if (busy || state !== 'closed') return;
     busy = true; state = 'open'; body.classList.add('anim');
+    if (window.__heal) { window.__heal(); setTimeout(window.__heal, 700); }
     warm(); audio();
     heart.setAttribute('aria-expanded', 'true');
     body.classList.add('open'); burst(); prepZoom(); if (navigator.vibrate) navigator.vibrate(12);
@@ -806,7 +833,8 @@
 
   function closeIt() {
     if (busy || state !== 'revealed') return;
-    busy = true; body.classList.add('anim'); show(btn, false); showMaps(false); clearHearts(); resetZoom();
+    if (window.__heal) window.__heal();
+    busy = true; state = 'closing'; body.classList.add('anim'); show(btn, false); showMaps(false); clearHearts(); resetZoom();   // 'closing': taps and zoom are off from this moment
     audio();
     // one continuous motion: turn, shrink and lower together, so nothing bobs up and down
     body.classList.remove('rev', 'lift'); body.classList.add('unrev');
@@ -820,7 +848,7 @@
     later(function () { body.classList.remove('unrev'); }, 2550);
     later(function () { body.classList.add('hh'); body.classList.remove('open'); heart.setAttribute('aria-expanded', 'false'); }, 2950);
     later(function () { body.classList.remove('hh'); }, 4300);
-    later(function () { state = 'closed'; busy = false; body.classList.remove('anim'); live.textContent = 'Sacoul s-a închis.'; heart.focus({ preventScroll: true }); }, 4850);
+    later(function () { state = 'closed'; busy = false; body.classList.remove('anim'); resetZoom(); live.textContent = 'Sacoul s-a închis.'; heart.focus({ preventScroll: true }); }, 4850);
   }
 
   /* ---------- idle warm-up: what the opening needs is prepared before the first tap, one small step at a time ---------- */
@@ -886,6 +914,7 @@
     if (zc) { zc.classList.remove('on', 'warm', 'fadein', 'shine'); zc.style.transition = 'none'; zc.style.transform = 'none'; sh.classList.remove('on'); }
   }
   function toggleZoom(cx, cy) {
+    if (state !== 'revealed') return;
     prepZoom(); clearTimeout(zt);
     if (!zoomed) {
       zr = document.getElementById('card').getBoundingClientRect(); zoomed = true; body.classList.add('zm');
